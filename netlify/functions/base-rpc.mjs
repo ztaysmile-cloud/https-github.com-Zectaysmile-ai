@@ -1,5 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
-
 const ALLOWED_ORIGIN = "https://sparkly-brigadeiros-bdf29a.netlify.app";
 const ALLOWED_METHODS = new Set([
   "eth_chainId",
