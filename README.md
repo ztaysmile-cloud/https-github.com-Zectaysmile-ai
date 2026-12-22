@@ -7,7 +7,7 @@ A responsive Base network monitoring dashboard with a Netlify Function endpoint 
 - Build command: `npm run build`
 - Publish directory: `.`
 - Functions directory: `netlify/functions`
-- Set Netlify environment variable `ALCHEMY_WEBHOOK_SIGNING_KEY` to the signing key shown in Alchemy. Never commit this secret.
+- Set Netlify environment variable `ALCHEMY_WEBHOOK_SIGNING_KEY` to the signing key shown in Alchemy. Never commit this secret.\n- Set `ALCHEMY_BASE_RPC_URL` to the full HTTPS Base Mainnet Alchemy RPC URL. Store it as a secret; never put the URL/API key in browser code or Git.
 
 ## Alchemy
 Create a webhook for Base Mainnet (chain ID 8453), pointing to `https://YOUR-SITE.netlify.app/.netlify/functions/alchemy-webhook`. Verify with a signed test event and confirm HTTP 200.
