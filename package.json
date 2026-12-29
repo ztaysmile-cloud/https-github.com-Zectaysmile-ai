@@ -1,0 +1,12 @@
+{
+  "name": "zectaysmile-nft-control-center",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo Static dashboard ready"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
