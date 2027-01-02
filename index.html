@@ -11,7 +11,7 @@
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div class="brand"><div class="mark">Z</div><div><strong>ZEC AI VIDEO</strong><small>CREATIVE STUDIO · 9:16 / 30 SEC</small></div></div><div class="topright"><span class="status">พื้นที่สร้างสรรค์ของคุณ</span><span class="pill">Prototype · v0.1</span></div></header>
+<header class="top"><div class="brand"><div class="mark">Z</div><div><strong>ZEC AI VIDEO</strong><small>CREATIVE STUDIO · 9:16 / 30 SEC</small></div></div><div class="topright"><span class="status">พื้นที่สร้างสรรค์ของคุณ</span><span class="pill" id="saveState">บันทึกอัตโนมัติ · เปิดอยู่</span></div></header>
 <div class="layout">
 <aside class="panel">
 <h2>✦ ตั้งค่าโปรเจกต์</h2>
@@ -35,17 +35,28 @@
 <div class="scene"><span class="num">02</span><div class="sceneinfo"><b>ทั้งคู่เริ่มเดินริมทะเล</b><small>06–14s · กล้องติดตาม</small></div><button aria-label="เลือกฉาก 2">•••</button></div>
 <div class="scene"><span class="num">03</span><div class="sceneinfo"><b>ช่วงเวลาที่แบ่งปันกัน</b><small>14–22s · ภาพระยะกลาง</small></div><button aria-label="เลือกฉาก 3">•••</button></div>
 <div class="scene"><span class="num">04</span><div class="sceneinfo"><b>ปิดท้ายด้วยแสงอาทิตย์</b><small>22–30s · ภาพกว้าง</small></div><button aria-label="เลือกฉาก 4">•••</button></div>
-</div><div class="scene-actions"><button class="secondary" id="add">＋ เพิ่มฉาก</button><button class="secondary" id="reset">คืนค่า</button></div><p class="note">เลือกฉากเพื่อดูรายละเอียดและแก้ไขชื่อฉากได้</p></div>
+</div><div class="scene-actions"><button class="secondary" id="add">＋ เพิ่มฉาก</button><button class="secondary" id="reset">คืนค่า</button></div><div class="scene-actions"><button class="secondary" id="save">บันทึกตอนนี้</button><button class="secondary" id="export">ส่งออกโปรเจกต์ JSON</button></div><p class="note">เลือกฉากเพื่อดูรายละเอียดและแก้ไขชื่อฉากได้</p></div>
 <div class="panel"><h2>⚙ ขั้นตอนการทำงาน</h2><div class="scene"><span class="num">1</span><div class="sceneinfo"><b>แนวคิดและบท</b><small>กำหนดเรื่องราว</small></div><span>✓</span></div><div class="scene"><span class="num">2</span><div class="sceneinfo"><b>แบ่งฉากและเวลา</b><small>วางโครงสร้าง 30 วินาที</small></div><span>✓</span></div><div class="scene"><span class="num">3</span><div class="sceneinfo"><b>สร้างภาพและวิดีโอ</b><small>รอเชื่อมต่อ AI Engine</small></div><span class="muted">○</span></div><div class="scene"><span class="num">4</span><div class="sceneinfo"><b>ตรวจสอบและส่งออก</b><small>MP4 แนวตั้ง</small></div><span class="muted">○</span></div></div>
 </aside></div><div class="footer">ZEC AI VIDEO · สร้างสรรค์อย่างเป็นธรรมชาติ ทีละฉาก</div>
 </main>
 <script>
-const list=document.getElementById('scenes');let selected=0;
-function selectScene(el){document.querySelectorAll('.scene').forEach(x=>x.classList.remove('active'));el.classList.add('active');selected=[...list.children].indexOf(el);const title=el.querySelector('b').textContent;document.getElementById('previewtitle').textContent=title;document.querySelector('.previewtag').textContent='SCENE '+String(selected+1).padStart(2,'0');}
-list.addEventListener('click',e=>{const el=e.target.closest('.scene');if(el)selectScene(el)});
-document.getElementById('add').addEventListener('click',()=>{if(list.children.length>=6){notify('ต้นแบบนี้รองรับได้สูงสุด 6 ฉาก');return}const n=list.children.length+1;const el=document.createElement('div');el.className='scene';el.innerHTML='<span class="num">'+String(n).padStart(2,'0')+'</span><div class="sceneinfo"><b>ฉากใหม่ — คลิกเพื่อแก้ชื่อ</b><small>กำหนดเวลาในขั้นตอนถัดไป</small></div><button aria-label="เลือกฉาก">•••</button>';list.appendChild(el);selectScene(el);notify('เพิ่มฉากใหม่แล้ว');});
-list.addEventListener('dblclick',e=>{const b=e.target.closest('.sceneinfo b');if(!b)return;const value=prompt('ตั้งชื่อฉาก',b.textContent);if(value&&value.trim()){b.textContent=value.trim();if([...list.children][selected]===b.closest('.scene'))document.getElementById('previewtitle').textContent=value.trim()}});
-document.getElementById('reset').addEventListener('click',()=>{location.reload()});
-document.getElementById('build').addEventListener('click',()=>{const name=document.getElementById('project').value.trim();document.getElementById('previewtitle').textContent=name||'ผลงานใหม่';notify('จัดโครงเรื่องเบื้องต้นแล้ว · 4 ฉาก / 30 วินาที · พร้อมต่อยอดสู่ AI Engine');});
+const list=document.getElementById('scenes');
+const STORE_KEY='zec-ai-video-studio-v1';
+let selected=0;
+function getScenes(){return [...list.children].map((el,i)=>({title:el.querySelector('.sceneinfo b').textContent,detail:el.querySelector('.sceneinfo small').textContent,active:i===selected}));}
+function snapshot(){return {version:1,project:document.getElementById('project').value,idea:document.getElementById('idea').value,quality:document.getElementById('quality').value,style:document.getElementById('style').value,scenes:getScenes(),savedAt:new Date().toISOString()};}
+function saveProject(silent=false){try{localStorage.setItem(STORE_KEY,JSON.stringify(snapshot()));document.getElementById('saveState').textContent='บันทึกแล้ว ✓';if(!silent)notify('บันทึกโปรเจกต์ไว้ในอุปกรณ์นี้แล้ว');}catch(err){document.getElementById('saveState').textContent='บันทึกไม่สำเร็จ';if(!silent)notify('อุปกรณ์ไม่อนุญาตให้บันทึกข้อมูล กรุณาลองอีกครั้ง');}}
+function renderScenes(items){list.innerHTML='';items.forEach((s,i)=>{const el=document.createElement('div');el.className='scene'+(s.active?' active':'');const num=document.createElement('span');num.className='num';num.textContent=String(i+1).padStart(2,'0');const info=document.createElement('div');info.className='sceneinfo';const title=document.createElement('b');title.textContent=s.title;const detail=document.createElement('small');detail.textContent=s.detail;info.append(title,detail);const btn=document.createElement('button');btn.type='button';btn.textContent='แก้ชื่อ';btn.setAttribute('aria-label','แก้ชื่อฉาก '+(i+1));el.append(num,info,btn);list.appendChild(el);});selected=Math.max(0,items.findIndex(s=>s.active));if(list.children[selected])selectScene(list.children[selected],false);}
+function selectScene(el,save=true){document.querySelectorAll('#scenes .scene').forEach(x=>x.classList.remove('active'));el.classList.add('active');selected=[...list.children].indexOf(el);const title=el.querySelector('.sceneinfo b').textContent;document.getElementById('previewtitle').textContent=title;document.querySelector('.previewtag').textContent='SCENE '+String(selected+1).padStart(2,'0');if(save)saveProject(true);}
+function renameScene(el){const b=el.querySelector('.sceneinfo b');const value=prompt('ตั้งชื่อฉาก',b.textContent);if(value&&value.trim()){b.textContent=value.trim();selectScene(el);notify('เปลี่ยนชื่อฉากแล้ว');}}
+list.addEventListener('click',e=>{const el=e.target.closest('.scene');if(!el)return;if(e.target.closest('button'))renameScene(el);else selectScene(el);});
+document.getElementById('add').addEventListener('click',()=>{if(list.children.length>=6){notify('ต้นแบบนี้รองรับได้สูงสุด 6 ฉาก');return}const n=list.children.length+1;renderScenes([...getScenes(),{title:'ฉากใหม่',detail:'กำหนดเวลาในขั้นตอนถัดไป',active:true}]);selectScene(list.children[n-1]);saveProject(true);notify('เพิ่มฉากใหม่แล้ว');});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('คืนค่าโปรเจกต์เริ่มต้นหรือไม่?')){localStorage.removeItem(STORE_KEY);location.reload();}});
+document.getElementById('build').addEventListener('click',()=>{const name=document.getElementById('project').value.trim();document.getElementById('previewtitle').textContent=name||'ผลงานใหม่';saveProject(true);notify('จัดโครงเรื่องเบื้องต้นแล้ว · '+list.children.length+' ฉาก / 30 วินาที');});
+document.getElementById('save').addEventListener('click',()=>saveProject(false));
+document.getElementById('export').addEventListener('click',()=>{const data=JSON.stringify(snapshot(),null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='zec-ai-video-project.json';a.click();URL.revokeObjectURL(url);notify('ส่งออกไฟล์โปรเจกต์ JSON แล้ว');});
+['project','idea','quality','style'].forEach(id=>document.getElementById(id).addEventListener('input',()=>saveProject(true)));
+function restoreProject(){try{const raw=localStorage.getItem(STORE_KEY);if(!raw)return;const d=JSON.parse(raw);if(!d||d.version!==1)return;document.getElementById('project').value=d.project||'';document.getElementById('idea').value=d.idea||'';document.getElementById('quality').value=d.quality||'มาตรฐาน';document.getElementById('style').value=d.style||'ภาพยนตร์สมจริง';if(Array.isArray(d.scenes)&&d.scenes.length)renderScenes(d.scenes.slice(0,6));document.getElementById('saveState').textContent='กู้คืนโปรเจกต์แล้ว ✓';}catch(err){document.getElementById('saveState').textContent='เริ่มโปรเจกต์ใหม่';}}
 function notify(t){const m=document.getElementById('message');m.textContent=t;m.classList.add('show');}
+restoreProject();
 </script></body></html>
